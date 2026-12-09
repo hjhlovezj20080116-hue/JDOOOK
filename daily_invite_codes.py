@@ -6,12 +6,12 @@
 动作：
 1. 读 scripts/cache/*_invite.json
 2. 写本地文件（面板 scripts 目录）：
-     我的助力码_最新.md
+     my_invite_codes_latest.md
      cache/invite_reports/助力码_YYYY-MM-DD.md / .txt
 3. 【新增】上传到 GitHub 仓库（需面板环境变量 GITHUB_PAT）：
      仓库/分支/路径见下方常量，均可用环境变量覆盖
      - my_invite_codes.json  机器可读，供二次开发脚本拉取
-     - 我的助力码_最新.md     人可读
+     - my_invite_codes_latest.md     人可读
 4. 推一条企微（用 jd_daily.wecom_send，需 JD_WECOM_BOT_KEY）
 
 面板任务命令：task daily_invite_codes.py
@@ -33,13 +33,13 @@ from datetime import datetime
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(ROOT, "cache")
 REPORTS = os.path.join(CACHE, "invite_reports")
-LATEST = os.path.join(ROOT, "我的助力码_最新.md")
+LATEST = os.path.join(ROOT, "my_invite_codes_latest.md")
 
 # ===== GitHub 上传配置（可用环境变量覆盖）=====
 GH_REPO = os.environ.get("INVITE_GH_REPO", "hjhlovezj20080116-hue/JDOOOK")
 GH_BRANCH = os.environ.get("INVITE_GH_BRANCH", "main")
 GH_JSON_PATH = os.environ.get("INVITE_GH_JSON", "my_invite_codes.json")
-GH_MD_PATH = os.environ.get("INVITE_GH_MD", "我的助力码_最新.md")
+GH_MD_PATH = os.environ.get("INVITE_GH_MD", "my_invite_codes_latest.md")
 # 兼容常见变量名；面板里任意设一个即可
 GH_PAT = (os.environ.get("GITHUB_PAT")
           or os.environ.get("GH_TOKEN")
@@ -224,7 +224,7 @@ def notify(md):
         body += "\n".join(
             "- **%s**：`%s`" % (act, str(code).replace("|", "\\|"))
             for act, _stem, d in pull() for _pin, code in sorted(d.items()))
-        body += "\n\n> 完整清单见面板 `我的助力码_最新.md`"
+        body += "\n\n> 完整清单见面板 `my_invite_codes_latest.md`"
         jd.wecom_send(body, "（助力码）")
     except Exception as exc:
         log("企微推送跳过：%s %s" % (type(exc).__name__, str(exc)[:80]))
@@ -248,7 +248,7 @@ def main():
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(text)
 
-    log("拉取完成：%d 个活动 -> 我的助力码_最新.md" % len(data))
+    log("拉取完成：%d 个活动 -> my_invite_codes_latest.md" % len(data))
 
     # 上传到 GitHub（可选；没有 PAT 时静默跳过，不影响面板本地流程）
     if GH_PAT:
